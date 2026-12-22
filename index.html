@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ay Işığı Tavşanı - Solfej ve Rahatlama</title>
+    <style>
+        /* Temel Sıfırlama ve Tam Ekran Ayarları */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: none;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #0b0d26;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            color: #fff;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Üst Bilgi ve Enstrüman Seçim Çubuğu */
+        #hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 10;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .glass-pill {
+            background: rgba(18, 22, 54, 0.55);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            padding: 8px 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            letter-spacing: 0.3px;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        #note-indicator {
+            min-width: 155px;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        #note-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fde68a;
+            box-shadow: 0 0 10px #fde68a;
+            transition: all 0.2s ease;
+        }
+
+        /* Enstrüman Butonları */
+        .inst-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #e2e8f0;
+            border-radius: 999px;
+            padding: 6px 11px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.25s ease;
+        }
+
+        .inst-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateY(-1px);
+        }
+
+        .inst-btn.active {
+            background: rgba(253, 230, 138, 0.25);
+            border-color: rgba(253, 230, 138, 0.7);
+            color: #fef3c7;
+            box-shadow: 0 0 14px rgba(253, 230, 138, 0.35);
+        }
+
+        .icon-btn {
+            background: rgba(18, 22, 54, 0.55);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f8fafc;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: scale(1.06);
+        }
+
+        .icon-btn.muted {
+            opacity: 0.55;
+        }
+
+        /* Dokunmatik Kontroller */
+        #touch-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 118px;
+            padding: 0 24px env(safe-area-inset-bottom, 12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(3, 5, 14, 0.94);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
+            pointer-events: auto;
+            z-index: 20;
+        }
+
+        .touch-pad {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            pointer-events: auto;
+        }
+
+        .touch-btn {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: rgba(20, 26, 64, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 26px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), inset 0 0 12px rgba(255, 255, 255, 0.08);
+            transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+            line-height: 1.1;
+        }
+
+        .touch-btn.pressed, .touch-btn:active {
+            background: rgba(253, 230, 138, 0.35);
+            border-color: rgba(253, 230, 138, 0.85);
+            transform: scale(0.92);
+            box-shadow: 0 0 20px rgba(253, 230, 138, 0.45);
+        }
+
+        #btn-down {
+            width: 64px;
+            height: 64px;
+            font-size: 20px;
+            font-weight: 700;
+            border-color: rgba(196, 181, 253, 0.45);
+            color: #ddd6fe;
+        }
+
+        #btn-down span.sub {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        #btn-down.pressed, #btn-down:active {
+            background: rgba(167, 139, 250, 0.38);
+            border-color: rgba(196, 181, 253, 0.95);
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.55);
+        }
+
+        #btn-jump {
+            width: 78px;
+            height: 78px;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Başlangıç Karşılama Ekranı */
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 40%, rgba(28, 34, 82, 0.72), rgba(9, 11, 30, 0.92));
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 24px;
+            text-align: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #start-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .title-moon {
+            font-size: 56px;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 0 22px rgba(253, 230, 138, 0.65));
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        #start-overlay h1 {
+            font-size: clamp(28px, 6vw, 48px);
+            font-weight: 700;
+            color: #fef3c7;
+            text-shadow: 0 0 28px rgba(253, 230, 138, 0.4);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        #start-overlay p {
+            max-width: 480px;
+            font-size: clamp(14px, 3vw, 17px);
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        #play-btn {
+            background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
+            color: #1e1b4b;
+            border: none;
+            border-radius: 999px;
+            padding: 15px 44px;
+            font-size: 19px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(253, 230, 138, 0.5), 0 8px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #play-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 40px rgba(253, 230, 138, 0.75), 0 10px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        #play-btn:active {
+            transform: scale(0.97);
+        }
+
+        .controls-hint {
+            margin-top: 22px;
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        /* Küçük Ekran Uyumları */
+        @media (max-width: 640px) {
+            #hud {
+                padding: 8px 10px;
+            }
+            .glass-pill {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+            .inst-btn span.label {
+                display: none;
+            }
+            .inst-btn {
+                padding: 6px 9px;
+                font-size: 15px;
+            }
+            #touch-controls {
+                height: 98px;
+                padding: 0 14px env(safe-area-inset-bottom, 8px);
+                bottom: 0;
+            }
+            .touch-pad {
+                gap: 10px;
+            }
+            .touch-btn {
+                width: 58px;
+                height: 58px;
+                font-size: 22px;
+            }
+            #btn-down {
+                width: 54px;
+                height: 54px;
+                font-size: 17px;
+            }
+            #btn-jump {
+                width: 68px;
+                height: 68px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Oyun Canvas'ı -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Üst Bilgi Paneli -->
+    <div id="hud">
+        <div class="hud-group">
+            <div class="glass-pill" id="note-indicator">
+                <div id="note-dot"></div>
+                <span id="note-text">Nota: Hazır</span>
+            </div>
+        </div>
+
+        <div class="hud-group" id="instrument-bar">
+            <button class="inst-btn active" data-inst="piano" title="Yumuşak Piyano">
+                <span>🎹</span><span class="label">Piyano</span>
+            </button>
+            <button class="inst-btn" data-inst="musicbox" title="Müzik Kutusu">
+                <span>🎵</span><span class="label">Kutu</span>
+            </button>
+            <button class="inst-btn" data-inst="harp" title="Arp">
+                <span>✨</span><span class="label">Arp</span>
+            </button>
+            <button class="inst-btn" data-inst="flute" title="Sıcak Flüt">
+                <span>🌬️</span><span class="label">Flüt</span>
+            </button>
+            <button class="inst-btn" data-inst="bell" title="Kristal Çan">
+                <span>🔔</span><span class="label">Çan</span>
+            </button>
+        </div>
+
+        <div class="hud-group">
+            <button class="icon-btn" id="bgm-toggle" title="Arka Plan Müziği">🎶</button>
+            <button class="icon-btn" id="sfx-toggle" title="Ses Efektleri">🔊</button>
+        </div>
+    </div>
+
+    <!-- Mobil / Dokunmatik Kontroller -->
+    <div id="touch-controls">
+        <div class="touch-pad">
+            <button class="touch-btn" id="btn-left" aria-label="Sol">◀</button>
+            <button class="touch-btn" id="btn-right" aria-label="Sağ">▶</button>
+        </div>
+        <div class="touch-pad">
+            <button class="touch-btn" id="btn-down" aria-label="Eğil (Bemol)">
+                <span>↓</span>
+                <span class="sub">♭</span>
+            </button>
+            <button class="touch-btn" id="btn-jump" aria-label="Zıpla">Zıpla</button>
+        </div>
+    </div>
+
+    <!-- Başlangıç Karşılama Ekranı -->
+    <div id="start-overlay">
+        <div class="title-moon">🌙🐰</div>
+        <h1>Ay Işığı Tavşanı</h1>
+        <p>Yıldızların altında piyano taşlarının üzerinde zıpla, eğilerek notaları bemol (♭) çal ve büyülü enstrümanlarla huzurlu bir melodi oluştur.</p>
+        <button id="play-btn">Oyna</button>
+        <div class="controls-hint">
+            Ok Tuşları / A-D: Yön &nbsp;•&nbsp; Boşluk / W / Yukarı: Çift Zıpla<br>
+            Aşağı Ok / S: Eğil &amp; Bemol (♭) &nbsp;•&nbsp; Dokunmatik Destekli
+        </div>
+    </div>
+
+    <script>
+        /**
+         * AY IŞIĞI TAVŞANI - Solfej ve Rahatlama Oyunu
+         * Web Audio API Sentezleyici + Canvas 2D Motoru
+         * Özellikler: Sonsuz Dünya, Çift Zıplama, Eğilme & Bemol (♭), Kuzey Işıkları, Paralaks Dağlar, Sallanan Çimler
+         */
+
+        // ==========================================
+        // 1. SES MOTORU (Web Audio API)
+        // ==========================================
+        const AudioEngine = {
+            ctx: null,
+            masterGain: null,
+            bgmGain: null,
+            sfxGain: null,
+            isInitialized: false,
+            bgmEnabled: true,
+            sfxEnabled: true,
+            currentInstrument: 'piano',
+            bgmTimer: null,
+            chordIndex: 0,
+
+            // Do Majör Akor Yürüyüşü (C - Am - F - G)
+            chords: [
+                { name: 'C',  notes: [130.81, 196.00, 261.63, 329.63, 392.00] }, // C3, G3, C4, E4, G4
+                { name: 'Am', notes: [110.00, 164.81, 220.00, 261.63, 329.63] }, // A2, E3, A3, C4, E4
+                { name: 'F',  notes: [174.61, 220.00, 261.63, 349.23, 440.00] }, // F3, A3, C4, F4, A4
+                { name: 'G',  notes: [196.00, 246.94, 293.66, 392.00, 493.88] }  // G3, B3, D4, G4, B4
+            ],
+
+            init() {
+                if (this.isInitialized) {
+                    if (this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                    return;
+                }
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioCtx();
+
+                this.masterGain = this.ctx.createGain();
+                this.masterGain.gain.value = 0.8;
+                this.masterGain.connect(this.ctx.destination);
+
+                this.bgmGain = this.ctx.createGain();
+                this.bgmGain.gain.value = this.bgmEnabled ? 0.48 : 0;
+                this.bgmGain.connect(this.masterGain);
+
+                this.sfxGain = this.ctx.createGain();
+                this.sfxGain.gain.value = this.sfxEnabled ? 0.75 : 0;
+                this.sfxGain.connect(this.masterGain);
+
+                this.isInitialized = true;
+                this.startBGM();
+            },
+
+            toggleBGM() {
+                this.bgmEnabled = !this.bgmEnabled;
+                if (this.bgmGain && this.ctx) {
+                    this.bgmGain.gain.setTargetAtTime(this.bgmEnabled ? 0.48 : 0, this.ctx.currentTime, 0.2);
+                }
+                return this.bgmEnabled;
+            },
+
+            toggleSFX() {
+                this.sfxEnabled = !this.sfxEnabled;
+                if (this.sfxGain && this.ctx) {
+                    this.sfxGain.gain.setTargetAtTime(this.sfxEnabled ? 0.75 : 0, this.ctx.currentTime, 0.1);
+                }
+                return this.sfxEnabled;
+            },
+
+            // Yumuşak Pad ve Arpej ile Do Majör Arka Plan Müziği
+            startBGM() {
+                if (this.bgmTimer) clearInterval(this.bgmTimer);
+                const playChord = () => {
+                    if (!this.ctx || !this.bgmEnabled || this.ctx.state !== 'running') return;
+                    const now = this.ctx.currentTime;
+                    const chord = this.chords[this.chordIndex];
+                    this.chordIndex = (this.chordIndex + 1) % this.chords.length;
+
+                    // Sıcak Pad Akoru
+                    chord.notes.slice(0, 4).forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const filter = this.ctx.createBiquadFilter();
+                        const gain = this.ctx.createGain();
+
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now);
+
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(550, now);
+
+                        const peak = idx === 0 ? 0.14 : 0.08;
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.linearRampToValueAtTime(peak, now + 1.4);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
+
+                        osc.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(this.bgmGain);
+
+                        osc.start(now);
+                        osc.stop(now + 5.4);
+                    });
+
+                    // Çok hafif uyku arpeji
+                    chord.notes.forEach((freq, i) => {
+                        const start = now + i * 0.55;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq * 2, start);
+
+                        gain.gain.setValueAtTime(0.0001, start);
+                        gain.gain.linearRampToValueAtTime(0.025, start + 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, start + 2.2);
+
+                        osc.connect(gain);
+                        gain.connect(this.bgmGain);
+                        osc.start(start);
+                        osc.stop(start + 2.3);
+                    });
+                };
+
+                playChord();
+                this.bgmTimer = setInterval(playChord, 4800);
+            },
+
+            // Seçili Enstrümana Göre Nota Sentezi
+            playNote(freq) {
+                if (!this.ctx || !this.sfxEnabled) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+
+                const now = this.ctx.currentTime;
+                const inst = this.currentInstrument;
+
+                if (inst === 'piano') {
+                    const osc1 = this.ctx.createOscillator();
+                    const osc2 = this.ctx.createOscillator();
+                    const filter = this.ctx.createBiquadFilter();
+                    const gain = this.ctx.createGain();
+
+                    osc1.type = 'triangle';
+                    osc2.type = 'sine';
+                    osc1.frequency.setValueAtTime(freq, now);
+                    osc2.frequency.setValueAtTime(freq * 2, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1400, now);
+                    filter.frequency.exponentialRampToValueAtTime(380, now + 1.5);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.32, now + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+
+                    osc1.connect(filter);
+                    osc2.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.sfxGain);
+
+                    osc1.start(now);
+                    osc2.start(now);
+                    osc1.stop(now + 2.3);
+                    osc2.stop(now + 2.3);
+
+                } else if (inst === 'musicbox') {
+                    const osc1 = this.ctx.createOscillator();
+                    const osc2 = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc1.type = 'sine';
+                    osc2.type = 'sine';
+                    osc1.frequency.setValueAtTime(freq * 2, now);
+                    osc2.frequency.setValueAtTime(freq * 4, now);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.22, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+
+                    osc1.connect(gain);
+                    const g2 = this.ctx.createGain();
+                    g2.gain.value = 0.25;
+                    osc2.connect(g2);
+                    g2.connect(gain);
+                    gain.connect(this.sfxGain);
+
+                    osc1.start(now);
+                    osc2.start(now);
+                    osc1.stop(now + 1.9);
+                    osc2.stop(now + 1.9);
+
+                } else if (inst === 'harp') {
+                    const osc = this.ctx.createOscillator();
+                    const filter = this.ctx.createBiquadFilter();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(2200, now);
+                    filter.frequency.exponentialRampToValueAtTime(300, now + 1.6);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.5);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.sfxGain);
+
+                    osc.start(now);
+                    osc.stop(now + 2.6);
+
+                } else if (inst === 'flute') {
+                    const osc = this.ctx.createOscillator();
+                    const vibrato = this.ctx.createOscillator();
+                    const vibGain = this.ctx.createGain();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    vibrato.type = 'sine';
+                    vibrato.frequency.setValueAtTime(4.8, now);
+                    vibGain.gain.setValueAtTime(3.2, now);
+                    vibrato.connect(vibGain);
+                    vibGain.connect(osc.frequency);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.28, now + 0.14);
+                    gain.gain.linearRampToValueAtTime(0.18, now + 0.5);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
+
+                    osc.connect(gain);
+                    gain.connect(this.sfxGain);
+
+                    osc.start(now);
+                    vibrato.start(now);
+                    osc.stop(now + 2.0);
+                    vibrato.stop(now + 2.0);
+
+                } else if (inst === 'bell') {
+                    const ratios = [1, 2.756, 5.404];
+                    ratios.forEach((r, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq * r, now);
+
+                        const amp = idx === 0 ? 0.24 : (idx === 1 ? 0.08 : 0.03);
+                        const dur = idx === 0 ? 2.6 : 1.2;
+
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.linearRampToValueAtTime(amp, now + 0.008);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+                        osc.connect(gain);
+                        gain.connect(this.sfxGain);
+                        osc.start(now);
+                        osc.stop(now + dur + 0.1);
+                    });
+                }
+            },
+
+            // Item toplama büyülü arpeji
+            playMagicArpeggio() {
+                if (!this.ctx || !this.sfxEnabled) return;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                const now = this.ctx.currentTime;
+                notes.forEach((f, i) => {
+                    const t = now + i * 0.08;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, t);
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.linearRampToValueAtTime(0.18, t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+                    osc.connect(gain);
+                    gain.connect(this.sfxGain);
+                    osc.start(t);
+                    osc.stop(t + 1.0);
+                });
+            },
+
+            // Çift zıplama büyülü rüzgar/çınlama sesi
+            playDoubleJump() {
+                if (!this.ctx || !this.sfxEnabled) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+                const now = this.ctx.currentTime;
+
+                const freqs = [587.33, 880.00, 1174.66]; // D5, A5, D6
+                freqs.forEach((f, i) => {
+                    const t = now + i * 0.045;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, t);
+                    osc.frequency.exponentialRampToValueAtTime(f * 1.12, t + 0.35);
+
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+
+                    osc.connect(gain);
+                    gain.connect(this.sfxGain);
+                    osc.start(t);
+                    osc.stop(t + 0.6);
+                });
+            }
+        };
+
+        // ==========================================
+        // 2. OYUN SABİTLERİ VE VERİLER
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        const INSTRUMENTS = {
+            piano:    { name: 'Yumuşak Piyano', icon: '🎹', color: '#fde68a' },
+            musicbox: { name: 'Müzik Kutusu',   icon: '🎵', color: '#f9a8d4' },
+            harp:     { name: 'Arp',            icon: '✨', color: '#a7f3d0' },
+            flute:    { name: 'Sıcak Flüt',     icon: '🌬️', color: '#bae6fd' },
+            bell:     { name: 'Kristal Çan',    icon: '🔔', color: '#ddd6fe' }
+        };
+
+        // Do Majör Nota Paleti
+        const NOTES = [
+            { label: 'Do',  code: 'C4', freq: 261.63, color: '#fb7185' },
+            { label: 'Re',  code: 'D4', freq: 293.66, color: '#fb923c' },
+            { label: 'Mi',  code: 'E4', freq: 329.63, color: '#fde047' },
+            { label: 'Fa',  code: 'F4', freq: 349.23, color: '#4ade80' },
+            { label: 'Sol', code: 'G4', freq: 392.00, color: '#38bdf8' },
+            { label: 'La',  code: 'A4', freq: 440.00, color: '#818cf8' },
+            { label: 'Si',  code: 'B4', freq: 493.88, color: '#e879f9' },
+            { label: 'Do',  code: 'C5', freq: 523.25, color: '#fda4af' },
+            { label: 'Re',  code: 'D5', freq: 587.33, color: '#fdba74' },
+            { label: 'Mi',  code: 'E5', freq: 659.25, color: '#fef08a' },
+            { label: 'Fa',  code: 'F5', freq: 698.46, color: '#86efac' },
+            { label: 'Sol', code: 'G5', freq: 783.99, color: '#7dd3fc' },
+            { label: 'La',  code: 'A5', freq: 880.00, color: '#a5b4fc' },
+            { label: 'Si',  code: 'B5', freq: 987.77, color: '#f0abfc' },
+            { label: 'Do',  code: 'C6', freq: 1046.50, color: '#ffe4e6' }
+        ];
+
+        // ==========================================
+        // 3. DÜNYA, TAVŞAN, BLOKLAR VE PARTİKÜLLER
+        // ==========================================
+        const GROUND_Y = 580;
+
+        const camera = { x: 0, y: 0 };
+        let worldScale = 1;
+        let viewW = width;
+        let viewH = height;
+
+        // Kontroller (Eğilme / Bemol dahil)
+        const keys = { left: false, right: false, jump: false, down: false };
+
+        // Ana Karakter: Sevimli Tavşan
+        const bunny = {
+            x: 200,
+            y: GROUND_Y - 60,
+            vx: 0,
+            vy: 0,
+            width: 36,
+            height: 44,
+            facing: 1, // 1: sağ, -1: sol
+            onGround: false,
+            jumpsUsed: 0,
+            maxJumps: 2,
+            spinAngle: 0,
+            isSpinning: false,
+            isCrouching: false,
+            wasCrouching: false,
+            crouchLerp: 0,
+            lastPlatformId: -1,
+            currentPlatform: null,
+            squashX: 1,
+            squashY: 1,
+            earWave: 0,
+            blinkTimer: 2,
+            isBlinking: false,
+            runCycle: 0
+        };
+
+        // Sonsuz Piyano Taş Blokları
+        const platforms = [];
+        let platformIdCounter = 0;
+        let nextBaseBlockX = 40;
+        let nextBaseIndex = 0;
+        let nextFloatX = 280;
+        let nextItemX = 520;
+        const INST_KEYS = Object.keys(INSTRUMENTS);
+
+        // Toplanabilir Enstrüman Item'ları
+        const items = [];
+
+        function generateWorldAhead() {
+            const targetX = camera.x + viewW + 900;
+
+            // Alt Piyano Yolu (Sonsuz Do-Re-Mi-Fa-Sol-La-Si-Do)
+            const blockW = 112;
+            const blockGap = 16;
+            while (nextBaseBlockX < targetX) {
+                const note = NOTES[nextBaseIndex % NOTES.length];
+                const waveY = Math.sin(nextBaseIndex * 0.55) * 26;
+                platforms.push({
+                    id: platformIdCounter++,
+                    x: nextBaseBlockX,
+                    y: GROUND_Y + waveY,
+                    w: blockW,
+                    h: 34,
+                    note: note,
+                    pressOffset: 0,
+                    glow: 0,
+                    labelFloat: 0,
+                    lastFlat: false
+                });
+                nextBaseBlockX += blockW + blockGap;
+                nextBaseIndex++;
+            }
+
+            // Üst Kat Yüzen Rüya Blokları
+            while (nextFloatX < targetX) {
+                const noteIdx = Math.floor(Math.random() * NOTES.length);
+                const floatY = 290 + Math.random() * 140;
+                platforms.push({
+                    id: platformIdCounter++,
+                    x: nextFloatX,
+                    y: floatY,
+                    w: 106,
+                    h: 30,
+                    note: NOTES[noteIdx],
+                    pressOffset: 0,
+                    glow: 0,
+                    labelFloat: 0,
+                    lastFlat: false
+                });
+                nextFloatX += 190 + Math.random() * 140;
+            }
+
+            // Büyülü Enstrüman Küreleri
+            while (nextItemX < targetX) {
+                const instKey = INST_KEYS[Math.floor(Math.random() * INST_KEYS.length)];
+                items.push({
+                    x: nextItemX,
+                    y: 250 + Math.random() * 140,
+                    inst: instKey,
+                    active: true,
+                    respawnTimer: 0,
+                    bob: Math.random() * Math.PI * 2
+                });
+                nextItemX += 420 + Math.random() * 240;
+            }
+
+            // Çok geride kalan blok ve item'ları temizle
+            const cullX = camera.x - 500;
+            for (let i = platforms.length - 1; i >= 0; i--) {
+                if (platforms[i].x + platforms[i].w < cullX) platforms.splice(i, 1);
+            }
+            for (let i = items.length - 1; i >= 0; i--) {
+                if (items[i].x < cullX) items.splice(i, 1);
+            }
+        }
+
+        function createWorld() {
+            platforms.length = 0;
+            items.length = 0;
+            platformIdCounter = 0;
+            nextBaseBlockX = 40;
+            nextBaseIndex = 0;
+            nextFloatX = 280;
+            nextItemX = 520;
+            generateWorldAhead();
+        }
+
+        // Gökyüzü Yıldızları, Kayan Yıldızlar ve Partiküller
+        const stars = [];
+        const fireflies = [];
+        const particles = [];
+        const rings = [];
+        const shootingStars = [];
+
+        function initAtmosphere() {
+            stars.length = 0;
+            for (let i = 0; i < 150; i++) {
+                stars.push({
+                    x: Math.random(),
+                    y: Math.random() * 0.72,
+                    r: Math.random() * 1.8 + 0.4,
+                    alpha: Math.random() * 0.7 + 0.3,
+                    speed: Math.random() * 1.5 + 0.5,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            fireflies.length = 0;
+            for (let i = 0; i < 40; i++) {
+                fireflies.push({
+                    x: Math.random() * width,
+                    y: Math.random() * 560 + 60,
+                    vx: (Math.random() - 0.5) * 18,
+                    vy: (Math.random() - 0.5) * 12,
+                    r: Math.random() * 2.5 + 1.5,
+                    phase: Math.random() * Math.PI * 2,
+                    color: i % 3 === 0 ? '#fde68a' : (i % 3 === 1 ? '#bae6fd' : '#f5d0fe')
+                });
+            }
+        }
+
+        function spawnParticles(x, y, color, count = 14) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 90 + 30;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 40,
+                    life: 1,
+                    decay: Math.random() * 0.9 + 0.8,
+                    size: Math.random() * 4 + 2,
+                    color
+                });
+            }
+        }
+
+        function spawnRing(x, y, color) {
+            rings.push({ x, y, r: 10, maxR: 85, life: 1, color });
+        }
+
+        // ==========================================
+        // 4. UI GÜNCELLEME VE ETKİLEŞİMLER
+        // ==========================================
+        const noteText = document.getElementById('note-text');
+        const noteDot = document.getElementById('note-dot');
+        const instButtons = document.querySelectorAll('.inst-btn');
+
+        function setInstrument(instKey) {
+            if (!INSTRUMENTS[instKey]) return;
+            AudioEngine.currentInstrument = instKey;
+            instButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.inst === instKey);
+            });
+        }
+
+        instButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                AudioEngine.init();
+                setInstrument(btn.dataset.inst);
+                AudioEngine.playMagicArpeggio();
+            });
+        });
+
+        function updateNoteHUD(note, isFlat = false) {
+            const label = isFlat ? `${note.label}♭` : note.label;
+            const code = isFlat ? `${note.code[0]}♭${note.code.slice(1)}` : note.code;
+            const glowColor = isFlat ? '#c4b5fd' : note.color;
+            noteText.textContent = `${label} (${code})`;
+            noteDot.style.background = glowColor;
+            noteDot.style.boxShadow = `0 0 12px ${glowColor}`;
+        }
+
+        const bgmToggle = document.getElementById('bgm-toggle');
+        const sfxToggle = document.getElementById('sfx-toggle');
+
+        bgmToggle.addEventListener('click', () => {
+            AudioEngine.init();
+            const on = AudioEngine.toggleBGM();
+            bgmToggle.classList.toggle('muted', !on);
+            bgmToggle.textContent = on ? '🎶' : '🔇';
+        });
+
+        sfxToggle.addEventListener('click', () => {
+            AudioEngine.init();
+            const on = AudioEngine.toggleSFX();
+            sfxToggle.classList.toggle('muted', !on);
+            sfxToggle.textContent = on ? '🔊' : '🔈';
+        });
+
+        // Başla Ekranı
+        const startOverlay = document.getElementById('start-overlay');
+        const playBtn = document.getElementById('play-btn');
+
+        playBtn.addEventListener('click', () => {
+            AudioEngine.init();
+            startOverlay.classList.add('hidden');
+            AudioEngine.playMagicArpeggio();
+        });
+
+        // Klavye Olayları
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', ' '].includes(e.key)) {
+                e.preventDefault();
+            }
+            if (!AudioEngine.isInitialized) return;
+
+            if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = true;
+            if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = true;
+            if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') keys.down = true;
+            if (e.key === ' ' || e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') {
+                if (!keys.jump) tryJump();
+                keys.jump = true;
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') keys.left = false;
+            if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') keys.right = false;
+            if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') keys.down = false;
+            if (e.key === ' ' || e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') keys.jump = false;
+        });
+
+        // Dokunmatik Kontroller (Multi-touch Uyumlu)
+        function bindTouchButton(id, keyName, isJump = false) {
+            const btn = document.getElementById(id);
+            const press = (e) => {
+                e.preventDefault();
+                AudioEngine.init();
+                btn.classList.add('pressed');
+                if (isJump) {
+                    if (!keys.jump) tryJump();
+                    keys.jump = true;
+                } else {
+                    keys[keyName] = true;
+                }
+            };
+            const release = (e) => {
+                e.preventDefault();
+                btn.classList.remove('pressed');
+                if (isJump) {
+                    keys.jump = false;
+                } else {
+                    keys[keyName] = false;
+                }
+            };
+
+            btn.addEventListener('touchstart', press, { passive: false });
+            btn.addEventListener('touchend', release, { passive: false });
+            btn.addEventListener('touchcancel', release, { passive: false });
+            btn.addEventListener('mousedown', press);
+            btn.addEventListener('mouseup', release);
+            btn.addEventListener('mouseleave', release);
+        }
+
+        bindTouchButton('btn-left', 'left');
+        bindTouchButton('btn-right', 'right');
+        bindTouchButton('btn-down', 'down');
+        bindTouchButton('btn-jump', 'jump', true);
+
+        function tryJump() {
+            if (bunny.onGround || bunny.jumpsUsed < bunny.maxJumps) {
+                const isDoubleJump = !bunny.onGround && bunny.jumpsUsed === 1;
+                bunny.vy = isDoubleJump ? -560 : -590;
+                bunny.onGround = false;
+                bunny.currentPlatform = null;
+                bunny.lastPlatformId = -1;
+                bunny.jumpsUsed++;
+                bunny.squashX = 0.78;
+                bunny.squashY = 1.28;
+
+                if (isDoubleJump) {
+                    bunny.isSpinning = true;
+                    bunny.spinAngle = 0;
+                    AudioEngine.playDoubleJump();
+                    spawnRing(bunny.x, bunny.y + bunny.height / 2, '#fef3c7');
+                    spawnParticles(bunny.x, bunny.y + bunny.height / 2, '#bae6fd', 18);
+                } else {
+                    spawnParticles(bunny.x, bunny.y + bunny.height / 2, '#fef3c7', 10);
+                }
+            }
+        }
+
+        // Boyutlandırma ve Telefon (Dikey/Yatay) İçin Dinamik Ölçekleme
+        let controlsHeight = 118;
+        let sceneBottomY = height - controlsHeight;
+
+        function resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const touchEl = document.getElementById('touch-controls');
+            controlsHeight = touchEl ? touchEl.getBoundingClientRect().height : (width <= 640 ? 98 : 118);
+            sceneBottomY = Math.max(220, height - controlsHeight);
+
+            // Oyun sahnesini siyah kontrol panelinin üstünde tutarak
+            // üstte gökyüzü ve ay, altta tavşan + taşlar tam sığacak şekilde ölçekle
+            const logicalSceneH = 660;
+            const scaleY = sceneBottomY / logicalSceneH;
+            const scaleX = width < 700 ? Math.max(0.55, width / 540) : 1;
+            worldScale = Math.min(1, Math.max(0.42, Math.min(scaleY, scaleX)));
+            viewW = width / worldScale;
+            viewH = sceneBottomY / worldScale;
+        }
+        window.addEventListener('resize', resize);
+        window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+        resize();
+
+        // ==========================================
+        // 5. OYUN GÜNCELLEME DÖNGÜSÜ
+        // ==========================================
+        let lastTime = 0;
+
+        function update(dt) {
+            // Eğilme durumu
+            bunny.wasCrouching = bunny.isCrouching;
+            bunny.isCrouching = keys.down;
+            const targetCrouch = bunny.isCrouching ? 1 : 0;
+            bunny.crouchLerp += (targetCrouch - bunny.crouchLerp) * Math.min(1, 14 * dt);
+
+            // Hareket Fiziği (eğilirken biraz daha yavaş ve sakin)
+            const moveSpeed = bunny.isCrouching ? 195 : 290;
+            const accel = bunny.onGround ? 18 : 10;
+            let targetVx = 0;
+            if (keys.left) {
+                targetVx = -moveSpeed;
+                bunny.facing = -1;
+            } else if (keys.right) {
+                targetVx = moveSpeed;
+                bunny.facing = 1;
+            }
+
+            bunny.vx += (targetVx - bunny.vx) * Math.min(1, accel * dt);
+
+            // Yerçekimi
+            const gravity = 1280;
+            bunny.vy += gravity * dt;
+            if (bunny.vy > 800) bunny.vy = 800;
+
+            const prevY = bunny.y;
+            bunny.x += bunny.vx * dt;
+            bunny.y += bunny.vy * dt;
+
+            // Sadece sol sınır (yumuşak), sağa doğru SONSUZ!
+            const minLeftX = Math.max(40, camera.x + 30);
+            if (bunny.x < minLeftX) { bunny.x = minLeftX; bunny.vx = Math.max(0, bunny.vx); }
+
+            // Yumuşak Çarpışma Kontrolü (Piyano Blokları)
+            let landed = false;
+            let standingPlatform = null;
+            const halfW = bunny.width * 0.4;
+            const halfH = bunny.height * 0.5;
+
+            for (const p of platforms) {
+                // Esneme ve parlama animasyonu
+                p.pressOffset *= Math.pow(0.05, dt);
+                p.glow = Math.max(0, p.glow - dt * 1.4);
+                p.labelFloat = Math.max(0, p.labelFloat - dt * 2.2);
+
+                const withinX = (bunny.x + halfW > p.x) && (bunny.x - halfW < p.x + p.w);
+                const prevBottom = prevY + halfH;
+                const currBottom = bunny.y + halfH;
+
+                if (bunny.vy >= 0 && withinX && prevBottom <= p.y + 18 && currBottom >= p.y) {
+                    bunny.y = p.y - halfH;
+                    if (!bunny.onGround && bunny.vy > 180) {
+                        bunny.squashX = 1.24;
+                        bunny.squashY = 0.78;
+                    }
+                    bunny.vy = 0;
+                    landed = true;
+                    standingPlatform = p;
+                    bunny.jumpsUsed = 0;
+                    bunny.isSpinning = false;
+                    bunny.spinAngle = 0;
+
+                    if (bunny.lastPlatformId !== p.id) {
+                        bunny.lastPlatformId = p.id;
+                        triggerPlatformNote(p, bunny.isCrouching);
+                    }
+                }
+            }
+
+            bunny.onGround = landed;
+            bunny.currentPlatform = standingPlatform;
+
+            // Bir taşın üzerindeyken eğilmeye YENİ başlandıysa, o taşı anında bemol (♭) çal!
+            if (bunny.onGround && bunny.currentPlatform && bunny.isCrouching && !bunny.wasCrouching) {
+                triggerPlatformNote(bunny.currentPlatform, true);
+            }
+
+            // Çift zıplama 360° takla animasyonu
+            if (bunny.isSpinning) {
+                bunny.spinAngle += dt * 13;
+                if (bunny.spinAngle >= Math.PI * 2) {
+                    bunny.spinAngle = 0;
+                    bunny.isSpinning = false;
+                }
+            }
+
+            // Aşağı düşerse yumuşakça yakın taş/çim hizasına süzül
+            if (bunny.y > GROUND_Y + 260) {
+                bunny.y = 220;
+                bunny.x = Math.max(camera.x + 120, bunny.x);
+                bunny.vy = 0;
+                spawnParticles(bunny.x, bunny.y, '#fef3c7', 16);
+            }
+
+            // Tavşan Animasyonları
+            bunny.squashX += (1 - bunny.squashX) * Math.min(1, 10 * dt);
+            bunny.squashY += (1 - bunny.squashY) * Math.min(1, 10 * dt);
+
+            if (Math.abs(bunny.vx) > 20 && bunny.onGround) {
+                bunny.runCycle += dt * (bunny.isCrouching ? 9 : 12);
+                if (Math.random() < 0.25) {
+                    particles.push({
+                        x: bunny.x - bunny.facing * 12,
+                        y: bunny.y + halfH - 4,
+                        vx: (Math.random() - 0.5) * 20,
+                        vy: -Math.random() * 25 - 10,
+                        life: 0.7,
+                        decay: 1.5,
+                        size: Math.random() * 2.5 + 1.5,
+                        color: bunny.isCrouching ? '#c4b5fd' : '#fef3c7'
+                    });
+                }
+            } else {
+                bunny.runCycle *= 0.85;
+            }
+
+            bunny.earWave += (bunny.vy * 0.002 + Math.sin(performance.now() * 0.004) * 0.08 - bunny.earWave) * 8 * dt;
+
+            // Göz kırpma
+            bunny.blinkTimer -= dt;
+            if (bunny.blinkTimer <= 0) {
+                bunny.isBlinking = !bunny.isBlinking;
+                bunny.blinkTimer = bunny.isBlinking ? 0.14 : (Math.random() * 3.5 + 2.2);
+            }
+
+            // Item Toplama
+            for (const item of items) {
+                item.bob += dt * 2.4;
+                if (!item.active) {
+                    item.respawnTimer -= dt;
+                    if (item.respawnTimer <= 0) item.active = true;
+                    continue;
+                }
+                const iy = item.y + Math.sin(item.bob) * 8;
+                const dist = Math.hypot(bunny.x - item.x, bunny.y - iy);
+                if (dist < 42) {
+                    item.active = false;
+                    item.respawnTimer = 14;
+                    setInstrument(item.inst);
+                    AudioEngine.playMagicArpeggio();
+                    spawnParticles(item.x, iy, INSTRUMENTS[item.inst].color, 26);
+                    spawnRing(item.x, iy, INSTRUMENTS[item.inst].color);
+                }
+            }
+
+            // Kamera Takibi (Sonsuz sağa kayma + Siyah kontrol alanının üstüne tam hizalama)
+            const targetCamX = Math.max(0, bunny.x - viewW * 0.35);
+            const targetCamY = (GROUND_Y + 95) - viewH;
+            camera.x += (targetCamX - camera.x) * Math.min(1, 5.5 * dt);
+            camera.y = targetCamY;
+
+            // Sonsuz dünyayı ileride üret
+            generateWorldAhead();
+
+            // Ateşböcekleri (ekran alanına göre sarmala)
+            for (const f of fireflies) {
+                f.x += f.vx * dt;
+                f.y += f.vy * dt + Math.sin(performance.now() * 0.001 + f.phase) * 0.2;
+                if (f.x < camera.x - 100) f.x = camera.x + viewW + 80;
+                if (f.x > camera.x + viewW + 100) f.x = camera.x - 80;
+                if (f.y < 40) f.y = 640;
+                if (f.y > 680) f.y = 40;
+            }
+
+            // Partiküller
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.vy += 60 * dt;
+                pt.life -= pt.decay * dt;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+
+            // Işık Halkaları
+            for (let i = rings.length - 1; i >= 0; i--) {
+                const rg = rings[i];
+                rg.r += (rg.maxR - rg.r) * 6 * dt;
+                rg.life -= dt * 1.4;
+                if (rg.life <= 0) rings.splice(i, 1);
+            }
+
+            // Kayan Yıldızlar
+            if (Math.random() < 0.004) {
+                shootingStars.push({
+                    x: Math.random() * width * 0.8 + width * 0.1,
+                    y: Math.random() * height * 0.25,
+                    vx: 320 + Math.random() * 140,
+                    vy: 110 + Math.random() * 60,
+                    life: 1
+                });
+            }
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const ss = shootingStars[i];
+                ss.x += ss.vx * dt;
+                ss.y += ss.vy * dt;
+                ss.life -= dt * 0.9;
+                if (ss.life <= 0) shootingStars.splice(i, 1);
+            }
+        }
+
+        // Piyano taşına basıldığında veya üzerinde eğilindiğinde notayı çal (bemol destekli)
+        function triggerPlatformNote(p, isFlat = false) {
+            const freq = isFlat ? p.note.freq * Math.pow(2, -1 / 12) : p.note.freq;
+            AudioEngine.playNote(freq);
+            p.pressOffset = isFlat ? 11 : 8;
+            p.glow = 1;
+            p.labelFloat = 1;
+            p.lastFlat = isFlat;
+            updateNoteHUD(p.note, isFlat);
+            const fxColor = isFlat ? '#a78bfa' : p.note.color;
+            spawnParticles(bunny.x, p.y, fxColor, isFlat ? 18 : 14);
+            spawnRing(bunny.x, p.y, fxColor);
+        }
+
+        // Gökyüzünde dalgalanan Kuzey Işıkları (Aurora Borealis)
+        function drawAurora(time) {
+            const cycle = (Math.sin(time * 0.14) + 1) * 0.5;
+            if (cycle < 0.15) return;
+            const alpha = Math.min(1, (cycle - 0.15) * 1.4) * 0.26;
+
+            ctx.save();
+            const bands = [
+                { y: height * 0.24, amp: 32, freq: 0.0028, speed: 0.35, color: 'rgba(52, 211, 153, ' },
+                { y: height * 0.30, amp: 28, freq: 0.0034, speed: 0.28, color: 'rgba(56, 189, 248, ' },
+                { y: height * 0.20, amp: 24, freq: 0.0022, speed: 0.22, color: 'rgba(192, 132, 252, ' }
+            ];
+
+            for (const b of bands) {
+                const grad = ctx.createLinearGradient(0, b.y - 60, 0, b.y + 80);
+                grad.addColorStop(0, b.color + '0)');
+                grad.addColorStop(0.5, b.color + alpha + ')');
+                grad.addColorStop(1, b.color + '0)');
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(0, b.y + 80);
+                for (let x = 0; x <= width + 40; x += 40) {
+                    const y = b.y + Math.sin(x * b.freq + time * b.speed) * b.amp
+                        + Math.cos(x * b.freq * 0.6 - time * b.speed * 0.7) * (b.amp * 0.5);
+                    ctx.lineTo(x, y - 50);
+                }
+                ctx.lineTo(width, b.y + 80);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawGrassLayer(time, isForeground) {
+            const baseY = sceneBottomY;
+            if (!isForeground) {
+                // En alt zemin koyu gölge bandı (siyah tuş panelinin hemen üstünde)
+                ctx.fillStyle = '#061214';
+                ctx.fillRect(0, baseY - 18, width, 20);
+            }
+
+            // Tavşan boyunun (~44px) yaklaşık 3 katı uzunluk (sahne ölçeğine uyumlu)
+            const spacing = isForeground ? 18 : 15;
+            const parallax = isForeground ? 1.08 : 0.86;
+            const startIdx = Math.floor((camera.x * parallax) / spacing) - 4;
+            const count = Math.ceil(width / spacing) + 9;
+
+            // Zamana bağlı doğal rüzgar hamlesi (gust)
+            const gust = Math.sin(time * 0.55) * 0.5 + 0.5;
+            const windStrength = 1 + gust * 0.65;
+
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = isForeground ? 0.62 : 0.48;
+
+            for (let i = 0; i < count; i++) {
+                const worldIdx = startIdx + i;
+                const sx = worldIdx * spacing - camera.x * parallax;
+
+                // Deterministik ama doğal rastgelelik
+                const seed = Math.abs(Math.sin(worldIdx * 12.9898 + (isForeground ? 78.233 : 19.123)));
+                const bladeH = (isForeground ? 118 : 126) + seed * 32; // ~118px - 158px
+
+                // Çoklu sinüs dalgası + faz farkı ile geniş genlikli (±35-55px) rüzgar salınımı
+                const wave1 = Math.sin(time * 1.85 + worldIdx * 0.22 + (isForeground ? 0 : 1.4)) * 28;
+                const wave2 = Math.cos(time * 0.95 + worldIdx * 0.11) * 16;
+                const wave3 = Math.sin(time * 3.1 + worldIdx * 0.45) * 7;
+                const sway = (wave1 + wave2 + wave3) * windStrength;
+
+                // Dikeyden yataya eğimle uçlarda hafif alçalma
+                const tipY = baseY - bladeH + Math.abs(sway) * 0.22;
+                const ctrlX = sx + sway * 0.36;
+                const ctrlY = baseY - bladeH * 0.58;
+                const tipX = sx + sway;
+
+                // Dipten uca ay ışığı yansımalı renk geçişi
+                const grad = ctx.createLinearGradient(sx, baseY, tipX, tipY);
+                if (isForeground) {
+                    grad.addColorStop(0, '#071b1e');
+                    grad.addColorStop(0.55, '#1b5e57');
+                    grad.addColorStop(1, '#5eead4'); // Ay ışığının vurduğu turkuaz-yeşil uç
+                } else {
+                    grad.addColorStop(0, '#05111c');
+                    grad.addColorStop(0.6, '#134e4a');
+                    grad.addColorStop(1, '#2dd4bf');
+                }
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = isForeground ? (3.2 + seed * 2.4) : (2.6 + seed * 1.8);
+
+                ctx.beginPath();
+                ctx.moveTo(sx, baseY + 4);
+                ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        function drawBackground(time) {
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, sceneBottomY);
+            skyGrad.addColorStop(0, '#07091c');
+            skyGrad.addColorStop(0.45, '#131640');
+            skyGrad.addColorStop(0.8, '#231e54');
+            skyGrad.addColorStop(1, '#15193b');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, width, sceneBottomY);
+
+            // Yıldızlar
+            for (const s of stars) {
+                const twinkle = 0.55 + 0.45 * Math.sin(time * s.speed + s.phase);
+                ctx.globalAlpha = s.alpha * twinkle;
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(s.x * width, s.y * sceneBottomY, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // Kuzey Işıkları
+            drawAurora(time);
+
+            // Kayan Yıldızlar
+            for (const ss of shootingStars) {
+                const grad = ctx.createLinearGradient(ss.x, ss.y, ss.x - 80, ss.y - 26);
+                grad.addColorStop(0, `rgba(255, 252, 230, ${ss.life})`);
+                grad.addColorStop(1, 'rgba(255, 252, 230, 0)');
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(ss.x, ss.y);
+                ctx.lineTo(ss.x - 80, ss.y - 26);
+                ctx.stroke();
+            }
+
+            // Yavaşça soldan sağa süzülen Dolunay ve Işık Saçılması
+            const moonProgress = ((time * 0.012) % 1.3) - 0.15;
+            const moonX = moonProgress * width;
+            const moonY = Math.min(sceneBottomY * 0.24, 150) + Math.sin(moonProgress * Math.PI) * -32;
+            const moonR = Math.min(width, sceneBottomY) * 0.088;
+
+            const halo = ctx.createRadialGradient(moonX, moonY, moonR * 0.8, moonX, moonY, moonR * 4.2);
+            halo.addColorStop(0, 'rgba(254, 243, 199, 0.38)');
+            halo.addColorStop(0.35, 'rgba(199, 210, 254, 0.14)');
+            halo.addColorStop(1, 'rgba(19, 22, 64, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(moonX, moonY, moonR * 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath();
+            ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Yumuşak Ay Kraterleri
+            ctx.fillStyle = 'rgba(217, 196, 130, 0.22)';
+            ctx.beginPath(); ctx.arc(moonX - moonR * 0.28, moonY - moonR * 0.15, moonR * 0.18, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(moonX + moonR * 0.3, moonY + moonR * 0.22, moonR * 0.14, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(moonX + moonR * 0.05, moonY - moonR * 0.32, moonR * 0.1, 0, Math.PI * 2); ctx.fill();
+
+            // 3 Katmanlı Paralaks Dağlar (Siyah tuş panelinin üstüne oturur)
+            const mountainLayers = [
+                { color: 'rgba(22, 26, 62, 0.65)', speed: 0.08, yFrac: 0.72, amp1: 58, amp2: 26, step: 45, phase: 0.0 },
+                { color: 'rgba(15, 19, 48, 0.82)', speed: 0.18, yFrac: 0.79, amp1: 42, amp2: 20, step: 38, phase: 1.7 },
+                { color: 'rgba(10, 14, 36, 0.94)', speed: 0.32, yFrac: 0.86, amp1: 28, amp2: 14, step: 32, phase: 3.1 }
+            ];
+
+            for (const ml of mountainLayers) {
+                ctx.fillStyle = ml.color;
+                ctx.beginPath();
+                ctx.moveTo(0, sceneBottomY);
+                for (let x = 0; x <= width + ml.step; x += ml.step) {
+                    const wx = x + camera.x * ml.speed;
+                    const y = sceneBottomY * ml.yFrac
+                        + Math.sin(wx * 0.0035 + ml.phase) * ml.amp1
+                        + Math.cos(wx * 0.0085 + ml.phase) * ml.amp2;
+                    ctx.lineTo(x, y);
+                }
+                ctx.lineTo(width, sceneBottomY);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Siyah tuş paneli altı zemini
+            ctx.fillStyle = '#03050e';
+            ctx.fillRect(0, sceneBottomY, width, controlsHeight + 2);
+        }
+
+        function drawGrass(time) {
+            const baseY = height;
+            ctx.fillStyle = '#091a1c';
+            ctx.fillRect(0, baseY - 14, width, 16);
+
+            const spacing = 12;
+            const startIdx = Math.floor(camera.x / spacing) - 2;
+            const count = Math.ceil(width / spacing) + 5;
+
+            ctx.lineCap = 'round';
+            for (let i = 0; i < count; i++) {
+                const worldIdx = startIdx + i;
+                const sx = worldIdx * spacing - camera.x;
+                const bladeH = 18 + Math.abs(Math.sin(worldIdx * 12.9898)) * 22;
+                const sway = Math.sin(time * 2.2 + worldIdx * 0.25) * 9 + Math.cos(time * 1.1 + worldIdx * 0.1) * 4;
+
+                ctx.strokeStyle = worldIdx % 3 === 0 ? '#1b4332' : (worldIdx % 3 === 1 ? '#2d6a4f' : '#14532d');
+                ctx.lineWidth = worldIdx % 2 === 0 ? 2.6 : 1.8;
+                ctx.beginPath();
+                ctx.moveTo(sx, baseY);
+                ctx.quadraticCurveTo(sx + sway * 0.45, baseY - bladeH * 0.55, sx + sway, baseY - bladeH);
+                ctx.stroke();
+            }
+        }
+
+        function drawPlatforms() {
+            for (const p of platforms) {
+                const px = p.x;
+                const py = p.y + p.pressOffset;
+                const activeColor = p.lastFlat && p.glow > 0.02 ? '#a78bfa' : p.note.color;
+
+                // Parlama (Işık Saçılması)
+                if (p.glow > 0.02) {
+                    ctx.save();
+                    ctx.shadowColor = activeColor;
+                    ctx.shadowBlur = 24 * p.glow;
+                    ctx.fillStyle = activeColor;
+                    ctx.globalAlpha = 0.3 * p.glow;
+                    roundRect(ctx, px - 4, py - 4, p.w + 8, p.h + 8, 14);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Taş Blok Gövdesi
+                const grad = ctx.createLinearGradient(px, py, px, py + p.h);
+                grad.addColorStop(0, '#f8fafc');
+                grad.addColorStop(0.55, '#cbd5e1');
+                grad.addColorStop(1, '#64748b');
+
+                ctx.fillStyle = grad;
+                roundRect(ctx, px, py, p.w, p.h, 11);
+                ctx.fill();
+
+                // Üst Işık Çizgisi (Nota Rengi veya Bemol Lavanta Rengi)
+                ctx.fillStyle = p.lastFlat && p.glow > 0.05 ? '#a78bfa' : p.note.color;
+                roundRect(ctx, px + 6, py + 2, p.w - 12, 6, 4);
+                ctx.fill();
+
+                // Nota Adı
+                const displayLabel = p.lastFlat && p.glow > 0.05 ? `${p.note.label}♭` : p.note.label;
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 14px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(displayLabel, px + p.w / 2, py + p.h * 0.62);
+
+                // Yükselen Parlak Nota Etiketi
+                if (p.labelFloat > 0.05) {
+                    ctx.save();
+                    ctx.globalAlpha = p.labelFloat;
+                    ctx.fillStyle = p.lastFlat ? '#c4b5fd' : p.note.color;
+                    ctx.font = 'bold 17px system-ui, sans-serif';
+                    ctx.fillText(
+                        p.lastFlat ? `${p.note.label}♭` : p.note.label,
+                        px + p.w / 2,
+                        py - 14 - (1 - p.labelFloat) * 28
+                    );
+                    ctx.restore();
+                }
+            }
+        }
+
+        function drawItems() {
+            for (const item of items) {
+                if (!item.active) continue;
+                const iy = item.y + Math.sin(item.bob) * 8;
+                const meta = INSTRUMENTS[item.inst];
+
+                const halo = ctx.createRadialGradient(item.x, iy, 6, item.x, iy, 36);
+                halo.addColorStop(0, meta.color + 'aa');
+                halo.addColorStop(1, meta.color + '00');
+                ctx.fillStyle = halo;
+                ctx.beginPath();
+                ctx.arc(item.x, iy, 36, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+                ctx.strokeStyle = meta.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(item.x, iy, 20, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '20px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(meta.icon, item.x, iy + 1);
+            }
+        }
+
+        function drawBunny() {
+            ctx.save();
+            ctx.translate(bunny.x, bunny.y + bunny.height / 2);
+
+            // Eğilme (crouch) yumuşak basıklaşma oranı
+            const crouchScaleX = 1 + bunny.crouchLerp * 0.2;
+            const crouchScaleY = 1 - bunny.crouchLerp * 0.3;
+
+            // Yumuşak Gölge
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+            ctx.beginPath();
+            ctx.ellipse(0, 2, 18 * bunny.squashX * crouchScaleX, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.scale(bunny.facing * bunny.squashX * crouchScaleX, bunny.squashY * crouchScaleY);
+
+            const hopBounce = bunny.onGround ? Math.abs(Math.sin(bunny.runCycle)) * (bunny.isCrouching ? 2 : 4) : 0;
+            ctx.translate(0, -bunny.height / 2 - hopBounce);
+
+            if (bunny.isSpinning) {
+                ctx.rotate(bunny.spinAngle);
+            }
+
+            // Pofuduk Kuyruk
+            ctx.fillStyle = '#fffaf0';
+            ctx.beginPath();
+            ctx.arc(-16, 10, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Uzun Kulaklar (Eğilince arkaya/aşağıya tatlıca yatar)
+            const earTuck = bunny.crouchLerp * -0.78;
+            const drawEar = (ox, oy, rot) => {
+                ctx.save();
+                ctx.translate(ox, oy);
+                ctx.rotate(rot + bunny.earWave + earTuck);
+                ctx.fillStyle = '#fffaf0';
+                ctx.beginPath();
+                ctx.ellipse(0, -16, 6, 18, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fbcfe8';
+                ctx.beginPath();
+                ctx.ellipse(0, -15, 3, 12, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            };
+
+            drawEar(-4, -14, -0.25);
+            drawEar(5, -15, 0.15);
+
+            // Gövde
+            ctx.fillStyle = '#fffaf0';
+            ctx.beginPath();
+            ctx.ellipse(0, 6, 16, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Kafa
+            ctx.beginPath();
+            ctx.arc(4, -8, 14, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Göz (Kırpma Animasyonlu)
+            ctx.fillStyle = '#1e293b';
+            if (bunny.isBlinking) {
+                ctx.fillRect(7, -10, 6, 2);
+            } else {
+                ctx.beginPath();
+                ctx.arc(10, -10, 2.6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(11, -11, 0.9, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Pembe Burun ve Yanak
+            ctx.fillStyle = '#f472b6';
+            ctx.beginPath();
+            ctx.arc(16, -6, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(244, 114, 182, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(6, -4, 3.5, 2.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ayaklar
+            ctx.fillStyle = '#f1f5f9';
+            const legSwing = Math.sin(bunny.runCycle) * 5;
+            ctx.beginPath();
+            ctx.ellipse(-4 + legSwing, 20, 6, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(8 - legSwing, 20, 6, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawFireflies(time) {
+            for (const f of fireflies) {
+                const alpha = 0.35 + 0.5 * Math.sin(time * 2.2 + f.phase);
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = f.color;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function drawEffects() {
+            for (const rg of rings) {
+                ctx.strokeStyle = rg.color;
+                ctx.globalAlpha = rg.life * 0.7;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            for (const pt of particles) {
+                ctx.globalAlpha = Math.max(0, pt.life);
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function loop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+            const time = timestamp / 1000;
+
+            update(dt);
+
+            drawBackground(time);
+
+            // Arka katman uzun çimler (tavşanın ve taşların arkasında)
+            drawGrassLayer(time, false);
+
+            ctx.save();
+            ctx.scale(worldScale, worldScale);
+            ctx.translate(-camera.x, -camera.y);
+            drawFireflies(time);
+            drawPlatforms();
+            drawItems();
+            drawEffects();
+            drawBunny();
+            ctx.restore();
+
+            // Ön katman uzun çimler (yarı saydam, ay ışığı uçlu)
+            drawGrassLayer(time, true);
+
+            requestAnimationFrame(loop);
+        }
+
+        // Başlat
+        createWorld();
+        initAtmosphere();
+        window.onload = function () {
+            requestAnimationFrame(loop);
+        };
+    </script>
+</body>
+</html>
